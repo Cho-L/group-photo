@@ -12,7 +12,7 @@ const G=(()=>{const t=new T.DataTexture(new Uint8Array([165,165,165,255,226,226,
 const mc=new Map,mat=(c,two)=>{const k=c+(two?1:0);if(!mc.has(k))mc.set(k,new T.MeshToonMaterial({color:c,gradientMap:G,side:two?T.DoubleSide:T.FrontSide}));return mc.get(k)};
 const gc=new Map,geo=(k,f)=>{if(!gc.has(k))gc.set(k,f());return gc.get(k)};
 const mesh=(g,c,p=[0,0,0],s=[1,1,1],two)=>{const m=new T.Mesh(g,typeof c==='string'?mat(c,two):c);m.position.set(...p);m.scale.set(...s);m.castShadow=m.receiveShadow=true;return m};
-export const ball=(r,c,p,s)=>mesh(geo('b',()=>new T.SphereGeometry(1,24,18)),c,p,(s||[1,1,1]).map(x=>x*r));
+export const ball=(r,c,p,s)=>mesh(r<.1?geo('bs',()=>new T.SphereGeometry(1,12,8)):r<.22?geo('bm',()=>new T.SphereGeometry(1,16,12)):geo('b',()=>new T.SphereGeometry(1,24,18)),c,p,(s||[1,1,1]).map(x=>x*r));
 const cap=(r,l,c,p)=>mesh(geo('c'+r+l,()=>new T.CapsuleGeometry(r,l,6,14)),c,p);
 const lathe=(k,P,c,p)=>mesh(geo('l'+k,()=>new T.LatheGeometry((P[0][1]>P.at(-1)[1]?[...P].reverse():P).map(q=>new T.Vector2(...q)),32)),c,p,undefined,true);
 export const box=(w,h,d,c,p)=>mesh(geo('x',()=>new T.BoxGeometry(1,1,1)),c,p,[w,h,d]);

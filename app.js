@@ -1,4 +1,4 @@
-import * as T from 'three';import {PARTS,KEYS,size,rnd,person,sheep,ball,box} from './people.js?v=2';
+import * as T from 'three';import {PARTS,KEYS,size,rnd,person,sheep,ball,box} from './people.js?v=3';
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,MAX=36;
 // ---------- 링크 = 사진. 서버 없이 사람 목록을 주소에 담는다 ----------
@@ -15,7 +15,9 @@ const BG=[{n:'해돋이',sky:['#e4576a','#f98a63','#ffc48a','#ffe6b8'],disc:'#ff
 let A=null,me=null,draft=null,tab='hair',mode='home';
 const save=()=>{put('ny-'+A.id,pack(A));history.replaceState(null,'','#'+pack(A))},url=()=>location.href.split('#')[0]+'#'+pack(A);
 // ---------- 무대 ----------
-const R=new T.WebGLRenderer({canvas:$('cv'),antialias:true,preserveDrawingBuffer:false});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NoToneMapping;
+let R;try{R=new T.WebGLRenderer({canvas:$('cv'),antialias:true})}catch(e){// 브라우저가 3D를 막으면 빈 화면 대신 안내한다
+ const b=el('button',{textContent:'다시 열기',className:'go',onclick:()=>location.reload()});$('ui').replaceChildren(el('h1',{textContent:'그림을 그리지 못했어요'}),el('p',{textContent:'브라우저의 3D 기능이 잠시 멈췄어요. 1~2분 뒤 다시 열거나 다른 브라우저로 열어주세요.'}),b);throw e}
+$('cv').addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(mode==='edit')show1();else build()}));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NoToneMapping;
 const S=new T.Scene,cam=new T.PerspectiveCamera(26,1,.1,90),crowd=new T.Group,back=new T.Group;S.add(crowd,back);
 S.add(new T.HemisphereLight('#ffffff','#ffe9dc',1.75));const sun=new T.DirectionalLight('#fff6e8',1.3);sun.position.set(-4,8,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-7,right:7,top:8,bottom:-5,near:1,far:28});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;S.add(sun);
 const sky=a=>{const c=el('canvas',{width:8,height:256}),q=c.getContext('2d'),g=q.createLinearGradient(0,0,0,256);a.forEach((x,i)=>g.addColorStop([0,.45,.75,1][i],x));q.fillStyle=g;q.fillRect(0,0,8,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;S.background?.dispose?.();S.background=t};
