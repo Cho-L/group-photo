@@ -26,6 +26,8 @@ const wipe=g=>{g.traverse(o=>{if(o.isSprite||o.userData.own){o.material.map?.dis
 function spots(n){const cols=n<=4?Math.max(n,1):Math.min(7,Math.max(3,Math.ceil(Math.sqrt(n*1.3)))),L=[];for(let r=0,k=0;k<n;r++){const c=Math.min(cols,n-k),row=[...Array(c)].map((_,i)=>(i-(c-1)/2)).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);for(const x of row){L.push({x:x*1.08+(r%2&&c===cols?.5:0),r});k++}}return{L,cols,rows:L.at(-1).r+1}}
 let view={w:4,h:3,y:1.2},ghost=null,anim=null,solo=null;
 const mist=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5,depthWrite:true});
+// Jua는 글자 묶음별로 나뉘어 내려온다. 이름에 쓰인 글자가 아직 없으면 받은 뒤 다시 그린다
+const asked=new Set;function glyphs(txt,hop){if(asked.has(txt)||document.fonts.check('40px Jua',txt))return;asked.add(txt);document.fonts.load('40px Jua',txt).then(f=>{if(f.length&&mode!=='edit')build(hop)}).catch(()=>{})}
 function build(hop){wipe(crowd);wipe(back);solo=null;ghost=null;const P=A?A.who:SAMPLE,want=A&&!P.some(w=>w.u===me)&&P.length<MAX,n=P.length+(want?1:0),{L,cols,rows}=spots(n);
  L.forEach((s,i)=>{const y=s.r*.86,z=-s.r*.85;let g;if(i<P.length){g=person(P[i].t);const l=tag(P[i].n);l.position.set(0,1.98+([0,.03,.24,.2,0,.42][P[i].t.hat]||(P[i].t.hair===4?.22:0)),0);if(P[i].t.pose===1||P[i].t.pose===3)l.position.y=Math.max(l.position.y,2.12);g.add(l)}
   else{g=person({...rnd(),hair:0,wear:2,hat:0,prop:0,pose:0,face:0});g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.material=mist}});const l=tag('여기 네 자리');l.position.y=1.98;g.add(l);ghost=g}
@@ -34,7 +36,7 @@ function build(hop){wipe(crowd);wipe(back);solo=null;ghost=null;const P=A?A.who:
  const top=(rows-1)*.86,zb=-rows*.85-.5,by=top+2.95,bw=Math.min(W+.4,5.6);for(const s of[-1,1]){back.add(box(.09,by+.5,.09,'#7c1c2e',[s*(bw/2+.05),(by+.5)/2,zb]),ball(.11,'#ffd45c',[s*(bw/2+.05),by+.55,zb]))}
  const cloth=box(bw,.86,.04,'#b3142f',[0,by,zb]);back.add(cloth);for(const[txt,h,y,c]of[[A?A.name:'우리 동네 친구들',.4,.14,'#ffffff'],['2027 새해 복 많이 받아',.21,-.24,'#ffd45c']]){const w=word(txt,{bg:null,c,pad:6}),k=Math.min(h*w.a*1.35,bw-.3),m=new T.Mesh(new T.PlaneGeometry(k,k/w.a),new T.MeshBasicMaterial({map:w.t,transparent:true}));m.userData.own=true;m.position.set(0,by+y,zb+.03);back.add(m)}
  const sh=sheep();sh.scale.setScalar(.85);sh.position.set(W/2+.5,0,.55);sh.rotation.y=-.42;back.add(sh);
- view={w:W+1.95,h:by+1,y:(by+.55)/2};fit()}
+ view={w:W+1.95,h:by+1,y:(by+.55)/2};fit();glyphs((A?A.name:'우리 동네 친구들')+'2027 새해 복 많이 받아 여기 네 자리'+P.map(w=>w.n).join(''),hop)}
 const SAMPLE=[['모찌','2114001010'],['둥이','0701231000'],['하루','1300060152']].map(([n,c],i)=>({u:'s'+i,n,t:open(c),at:i}));Object.assign(SAMPLE[0].t,{hair:1,wear:0,col:6,pose:5,hat:0,face:1,hc:1,prop:0});Object.assign(SAMPLE[1].t,{hair:7,wear:1,col:4,hat:3,pose:4,face:0,hc:0,prop:0});Object.assign(SAMPLE[2].t,{hair:0,hc:5,wear:6,hat:1,pose:1,face:2,col:0,prop:0});
 function show1(){wipe(crowd);wipe(back);solo=person(draft);crowd.add(solo);view={w:1.9,h:2.25,y:1.08,one:true};fit()}
 function fit(w,h){const r=$('st').getBoundingClientRect(),W=w||r.width,H=h||r.height;if(!W||!H)return;if(!w){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W,H,false)}cam.aspect=W/H;const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(view.h/2/t,view.w/2/t/cam.aspect)+.6;cam.position.set(0,view.y+.55,d);cam.lookAt(0,view.y,0);cam.updateProjectionMatrix();disc.position.y=view.y+1.2;disc.scale.setScalar(Math.max(1,view.w/5.5));draw()}
