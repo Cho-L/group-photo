@@ -54,7 +54,9 @@ export function person(t){const g=new T.Group,sk=SKIN[t.skin],c=COL[t.col],dk=to
  else if(w===3){sr=.105;for(let i=0;i<4;i++)g.add(ball(.27,c,[0,.5+i*.115,0],[1-.04*i,.32,.9-.03*i]));g.add(ball(.2,dk,[0,.94,0],[1,.4,.95]),box(.02,.4,.02,dk,[0,.68,.245]))}
  else if(w===4){g.add(lathe('su',[[.09,.96],[.19,.9],[.22,.76],[.215,.6],[.235,.4],[0,.39]],c),mesh(geo('v',()=>{const s=new T.Shape;s.moveTo(-.085,0);s.lineTo(.085,0);s.lineTo(0,-.27);return new T.ShapeGeometry(s)}),'#fffdf8',[0,.92,.2],undefined,true),box(.035,.17,.015,t.col===0?'#2f3344':'#d42f45',[0,.8,.232]));g.children.at(-2).rotation.x=-.12}
  else if(w===5)g.add(lathe('op',[[.09,.96],[.18,.9],[.205,.76],[.19,.66],[.36,.33],[.35,.31]],c),lathe('cl',[[.09,.97],[.2,.88],[.21,.85]],cream),ball(.035,dk,[0,.85,.2]));
- else{sleeve=cream;sr=.1;g.add(ball(.25,cream,[0,.66,0],[1,1.18,.95]));for(let i=0;i<22;i++){const a=i*2.4,y=1-(i+.5)/22*2,r=Math.sqrt(1-y*y);g.add(ball(.09,i%2?cream:'#fffdf8',[Math.sin(a)*r*.23,.66+y*.25,Math.cos(a)*r*.21]))}g.add(ball(.05,c,[0,.9,.2],[1.7,.8,.7]))}
+ else{// 양 잠옷: 작은 공을 박으면 징그러워 보인다. 매끈한 몸통에 도톰한 깃과 발목단만 둔다
+  const wool='#fffdf8',ring=(r,t,x,y)=>{const m=mesh(geo('wr'+r,()=>new T.TorusGeometry(r,t,10,32)),wool,[x,y,0]);m.rotation.x=Math.PI/2;return m};
+  sleeve=cream;sr=.105;g.add(lathe('pj',[[.1,.96],[.17,.92],[.215,.84],[.245,.74],[.262,.62],[.255,.5],[.225,.42],[.15,.37],[0,.36]],cream),ball(.25,wool,[0,.6,.1],[.8,.86,.78]),ring(.15,.055,0,.92),ball(.05,c,[0,.86,.215],[1.6,.8,.7]),ball(.07,wool,[0,.5,-.27]));for(const s of[-1,1])g.add(ring(.082,.032,s*.12,.155))}
  // 팔: 관절 두 개
  let P=POSE[t.pose];const hands=[];if(t.prop&&t.pose===0)P=[P[0],[.15,.5,0,1.0]];
  [-1,1].forEach((s,i)=>{const p=P[i],sh=new T.Group,el=new T.Group;sh.position.set(s*(w===3?.235:.2),.84,0);sh.rotation.set(-p[1],0,s*p[0]);el.position.y=-.2;el.rotation.set(-p[3],0,s*p[2]);sh.add(cap(sr,.14,sleeve,[0,-.09,0]),el);el.add(cap(sr*.94,.12,sleeve,[0,-.08,0]),ball(.07,sk,[0,-.2,0]));if(t.pose===2&&i)for(const k of[-1,1]){const f=cap(.021,.08,sk,[k*.032,-.29,0]);f.rotation.z=k*.3;el.add(f)}g.add(sh);hands.push(el)});

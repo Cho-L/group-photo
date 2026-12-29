@@ -1,4 +1,4 @@
-import * as T from 'three';import {PARTS,KEYS,size,rnd,person,sheep,ball,box} from './people.js?v=3';
+import * as T from 'three';import {PARTS,KEYS,size,rnd,person,sheep,ball,box} from './people.js?v=4';
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,MAX=36;
 // ---------- 링크 = 사진. 서버 없이 사람 목록을 주소에 담는다 ----------
