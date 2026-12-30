@@ -3,9 +3,9 @@ import * as T from 'three';
 export const SKIN=['#ffe3cf','#ffd2b0','#eeb68c','#c68a5e','#8a5a3c'];
 export const HCOL=['#2a2024','#5b3a2a','#a56a3a','#e8c07a','#d9d4d8','#d8637a','#5a6fb8','#3f8f7a'];
 export const COL=['#d42f45','#f08a3c','#f3c343','#4e9d62','#3f7fc4','#7a5bb5','#f29ab4','#f6f1e8','#2f3344'];
-export const PARTS={skin:['피부',SKIN],hair:['머리',['단발','긴 머리','짧은 머리','양갈래','똥머리','곱슬','포니테일','가르마','민머리']],hc:['머리색',HCOL],face:['표정',['방긋','활짝','윙크','멍','쑥스','히죽','하트 눈','감동']],wear:['옷',['치마 한복','두루마기','후드','패딩','정장','원피스','양 잠옷','곤룡포','체육복']],col:['옷 색',COL],hat:['머리 장식',['없음','양 귀','비니','갓','안경','고깔','왕관','족두리','헤드폰']],pose:['포즈',['가만히','만세','브이','큰 하트','손 흔들기','꽃받침','공손히']],prop:['소품',['없음','떡국','복주머니','폭죽','커피','풍선','세뱃돈','청사초롱']],
+export const PARTS={skin:['피부',SKIN],hair:['머리',['단발','긴 머리','짧은 머리','양갈래','똥머리','곱슬','포니테일','가르마','민머리']],hc:['머리색',HCOL],face:['표정',['방긋','활짝','윙크','멍','쑥스','히죽','하트 눈','감동']],wear:['옷',['치마 한복','두루마기','후드','패딩','정장','원피스','양 잠옷','곤룡포','체육복']],col:['옷 색',COL],hat:['머리 장식',['없음','양 귀','비니','갓','안경','고깔','왕관','족두리','헤드폰']],pose:['포즈',['가만히','만세','브이','큰 하트','손 흔들기','꽃받침','공손히','세배']],prop:['소품',['없음','떡국','복주머니','폭죽','커피','풍선','세뱃돈','청사초롱']],
 // 새 항목은 반드시 맨 끝에. 옛 링크에는 없으므로 0번이 기본값이다
-wish:['새해 소원',['없음','건강','로또 1등','칼퇴','취업','합격','연애','내 집','여행','다이어트','돈벼락','숙면','최애 영접','무사히']]};
+wish:['새해 소원',['없음','건강','로또 1등','칼퇴','취업','합격','연애','내 집','여행','다이어트','돈벼락','숙면','최애 영접','무사히','만수무강','세뱃돈','온 가족 화목']]};
 export const KEYS=Object.keys(PARTS),size=k=>PARTS[k][1].length;
 export const rnd=()=>Object.fromEntries(KEYS.map(k=>[k,Math.random()*size(k)|0]));
 const G=(()=>{const t=new T.DataTexture(new Uint8Array([165,165,165,255,226,226,226,255,255,255,255,255]),3,1);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
@@ -41,10 +41,10 @@ const fc=new Map;function face(n){if(fc.has(n))return fc.get(n);const c=document
  q.fillStyle=`rgba(255,110,110,${n===4?.6:.34})`;for(const x of[44,212]){q.beginPath();q.ellipse(x,150,21,13,0,0,7);q.fill()}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false});fc.set(n,m);return m}
 
-const POSE=[[[.24,0,0,0],[.24,0,0,0]],[[2.55,0,.2,0],[2.55,0,.2,0]],[[.24,0,0,0],[.75,.25,2.05,0]],[[2.05,0,1.7,0],[2.05,0,1.7,0]],[[.24,0,0,0],[1.5,0,1.15,0]],[[.42,.75,-.55,1.75],[.42,.75,-.55,1.75]],[[.12,.75,-.95,.5],[.12,.75,-.95,.5]]];
-export function person(t){const g=new T.Group,sk=SKIN[t.skin],c=COL[t.col],dk=tone(c,-.14),lt=tone(c,.2),hc=HCOL[t.hc],w=t.wear,cream='#fbf5ea',navy='#39405a';
+const POSE=[[[.24,0,0,0],[.24,0,0,0]],[[2.55,0,.2,0],[2.55,0,.2,0]],[[.24,0,0,0],[.75,.25,2.05,0]],[[2.05,0,1.7,0],[2.05,0,1.7,0]],[[.24,0,0,0],[1.5,0,1.15,0]],[[.42,.75,-.55,1.75],[.42,.75,-.55,1.75]],[[.12,.75,-.95,.5],[.12,.75,-.95,.5]],[[.2,1.05,-.72,.1],[.2,1.05,-.72,.1]]];
+export function person(t){const g=new T.Group,sk=SKIN[t.skin],c=COL[t.col],dk=tone(c,-.14),lt=tone(c,.2),hc=HCOL[t.hc],w=t.wear,cream='#fbf5ea',navy='#39405a',bow=t.pose===7;
  // 다리와 신발
- const leg=w===0||w===5?(w===5?sk:cream):w===1||w===7?cream:w===4?dk:w===8?c:w===6?cream:navy;for(const s of[-1,1]){g.add(cap(.085,.2,leg,[s*.11,.24,0]));g.add(ball(.1,w===0||w===1||w===8?'#fffaf0':w===7?'#2f2a33':w===6?'#4a3b40':'#3a2f36',[s*.12,.075,.05],[1,.75,1.45]))}
+ const leg=w===0||w===5?(w===5?sk:cream):w===1||w===7?cream:w===4?dk:w===8?c:w===6?cream:navy;if(!bow)for(const s of[-1,1]){g.add(cap(.085,.2,leg,[s*.11,.24,0]));g.add(ball(.1,w===0||w===1||w===8?'#fffaf0':w===7?'#2f2a33':w===6?'#4a3b40':'#3a2f36',[s*.12,.075,.05],[1,.75,1.45]))}
  // 몸
  let sleeve=c,sr=.075;
  if(w===0){sleeve=lt;sr=.1;g.add(lathe('sk',[[.17,.72],[.24,.62],[.36,.38],[.43,.14],[.42,.11]],c),lathe('jg',[[.09,.96],[.17,.9],[.215,.78],[.22,.66]],cream),ball(.045,c,[-.035,.8,.22],[1.2,.6,.5]),ball(.045,c,[.06,.8,.215],[1,.6,.5]),cap(.018,.2,c,[.0,.68,.245]),cap(.018,.13,c,[.05,.71,.24]));sleeve=cream}
@@ -76,5 +76,7 @@ export function person(t){const g=new T.Group,sk=SKIN[t.skin],c=COL[t.col],dk=to
  // 소품은 손에 붙이고 똑바로 세운다
  if(t.prop){const p=new T.Group;[()=>{},()=>p.add(lathe('bw',[[.0,-.07],[.07,-.07],[.15,.02],[.16,.05]],'#f7f7f2'),cyl(.145,.145,.01,'#f1e2bd',[0,.035,0]),...[0,1,2,3].map(i=>ball(.045,'#fffef8',[Math.sin(i*1.7)*.07,.045,Math.cos(i*1.7)*.07],[1,.3,.7]))),()=>p.add(ball(.13,'#d42f45',[0,-.13,0],[1,1,.75]),ball(.085,'#e9515f',[0,.0,0],[1.1,.5,.8]),ball(.04,'#f3c343',[0,-.13,.09])),()=>{p.add(cyl(.05,.09,.22,'#f08a3c',[0,.06,0]));['#d42f45','#f3c343','#3f7fc4','#4e9d62','#f29ab4','#fff'].forEach((x,i)=>{const a=i*1.05;p.add(box(.04,.04,.012,x,[Math.sin(a)*.17,.3+(i%3)*.09,Math.cos(a)*.1]));p.children.at(-1).rotation.set(a,a*2,a)})},()=>p.add(cyl(.075,.055,.18,'#fffaf0',[0,.03,0]),cyl(.08,.08,.02,'#6b4a3a',[0,.13,0]),cyl(.071,.063,.07,'#b98a5e',[0,.03,0])),()=>{const s=cap(.006,.72,'#fff7ec',[.09,.34,0]);s.rotation.z=-.26;p.add(ball(.19,'#d42f45',[.2,.86,0],[1,1.15,1]),s)},()=>p.add(box(.2,.3,.02,'#fffaf0',[0,.05,0]),box(.2,.07,.026,'#d42f45',[0,.165,0]),ball(.035,'#d42f45',[0,.03,.012],[1,1,.4])),()=>p.add(cap(.012,.3,'#6b4a3a',[0,.12,0]),cyl(.1,.1,.13,'#d42f45',[0,-.06,0]),cyl(.1,.1,.13,'#3f7fc4',[0,-.19,0]),cyl(.112,.112,.022,'#f3c343',[0,.015,0]),cyl(.112,.112,.022,'#f3c343',[0,-.265,0]))][t.prop]();
   const e=hands[1];e.add(p);p.position.set(0,-.24,.03);g.updateMatrixWorld(true);const q=new T.Quaternion;e.getWorldQuaternion(q);p.quaternion.copy(q.invert())}
+ // 세배: 상반신을 숙여 낮추고, 접은 무릎이나 퍼진 치마를 바닥에 깐다
+ if(bow){const o=new T.Group,skirt=w===0||w===1||w===5||w===7;g.position.set(0,-.24,-.04);g.rotation.x=.2;o.add(g);if(skirt)o.add(ball(.5,c,[0,.03,.04],[1.02,.26,.92]));else for(const s of[-1,1]){const k=cap(.105,.3,leg,[s*.15,.1,.14]);k.rotation.set(1.45,0,s*.22);o.add(k)}return o}
  return g}
 export function sheep(){const g=new T.Group,w='#d23b4b',d='#b52a3c',c='#ffe9d2';for(let i=0;i<30;i++){const a=i*2.4,y=1-(i+.5)/30*2,r=Math.sqrt(1-y*y);g.add(ball(.2,i%2?w:d,[Math.sin(a)*r*.36,.72+y*.3,Math.cos(a)*r*.44]))}for(const[x,z]of[[-.2,.25],[.2,.25],[-.2,-.25],[.2,-.25]])g.add(cap(.07,.2,c,[x,.2,z]));const h=new T.Group;h.position.set(0,1.12,.5);h.add(ball(.27,c,[0,0,0],[1,1.05,.95]));const f=new T.Mesh(new T.SphereGeometry(.275,24,18,Math.PI/2-.85,1.7,1.0,1.5),face(0));f.scale.set(1,1.05,.96);h.add(f);for(let i=0;i<7;i++)h.add(ball(.12,w,[Math.sin(i*.9)*.15,.23+(i%2)*.04,Math.cos(i*.9)*.12-.03]));for(const s of[-1,1]){const t=mesh(geo('hn',()=>new T.TorusGeometry(.13,.05,12,26,4.6)),'#f3c343',[s*.31,.08,-.03]);t.rotation.set(0,s*1.2,s>0?-.6:.6+Math.PI);h.add(t)}g.add(h);return g}
