@@ -1,4 +1,4 @@
-import * as T from 'three';import {PARTS,KEYS,size,rnd,person,sheep,ball,box} from './people.js?v=6';
+import * as T from 'three';import {PARTS,KEYS,size,rnd,person,sheep,ball,box} from './people.js?v=7';
 const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null));return e};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,MAX=36;
 // ---------- 링크 = 사진. 서버 없이 사람 목록을 주소에 담는다 ----------
@@ -50,17 +50,20 @@ const word=(txt,{h=96,c='#fff7ec',bg='#4a1a24',pad=34,r=40}={})=>{const k=el('ca
 const tag=(n,wish,gold)=>{const g=new T.Group,put=(w,h,y)=>{const s=new T.Sprite(new T.SpriteMaterial({map:w.t,transparent:true}));s.scale.set(h*w.a,h,1);s.position.y=y;s.renderOrder=5;g.add(s)};put(word(n,gold?{bg:'#ffd45c',c:'#5a1320'}:{}),.2,0);if(wish)put(word(wish,{bg:'#ffd45c',c:'#5a1320',pad:26}),.165,.175);return g};
 const wipe=g=>{g.traverse(o=>{if(o.isSprite||o.userData.own){o.material.map?.dispose();o.material.dispose()}});g.clear()};
 // 앞줄 가운데부터 채운다
-function spots(n){const cols=n<=4?Math.max(n,1):Math.min(7,Math.max(3,Math.ceil(Math.sqrt(n*1.3)))),L=[];for(let r=0,k=0;k<n;r++){const c=Math.min(cols,n-k),row=[...Array(c)].map((_,i)=>(i-(c-1)/2)).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);for(const x of row){L.push({x:x*1.08+(r%2&&c===cols?.5:0),r});k++}}return{L,cols,rows:L.at(-1).r+1}}
+// 줄마다 반 칸씩 엇갈려 세운다. 뒷사람 얼굴이 앞사람 머리와 이름표 사이로 보이게 하려는 것
+const UP=.98,GAP=1.2;
+function spots(n){const one=n<=4,cols=one?Math.max(n,1):Math.min(7,Math.max(3,Math.ceil(Math.sqrt(n*1.3)))),L=[];
+ for(let r=0,k=0;k<n;r++){const c=cols-r%2,all=[...Array(c)].map((_,i)=>i-(c-1)/2).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b),m=Math.min(c,n-k),row=c%2&&m%2===0&&m<c?all.slice(1,m+1):all.slice(0,m);for(const x of row){L.push({x:x*(one?1.08:GAP),r});k++}}return{L,cols,rows:L.at(-1).r+1}}
 let view={w:4,h:3,y:1.2},ghost=null,anim=null,solo=null;
 const mist=new T.MeshBasicMaterial({color:'#f0909f',transparent:true,opacity:.6,depthWrite:true});
 // Jua는 글자 묶음별로 나뉘어 내려온다. 이름에 쓰인 글자가 아직 없으면 받은 뒤 다시 그린다
 const asked=new Set;function glyphs(txt,hop){if(asked.has(txt)||document.fonts.check('40px Jua',txt))return;asked.add(txt);document.fonts.load('40px Jua',txt).then(f=>{if(f.length)mode==='edit'?(show1(),solo.rotation.y=spin,draw()):build(hop)}).catch(()=>{})}
 function build(hop){scene(A?A.bg||0:TX.bg);wipe(crowd);wipe(back);solo=null;ghost=null;const P=A?A.who:SAMPLE,want=A&&!P.some(w=>w.u===me)&&P.length<MAX,n=P.length+(want?1:0),{L,cols,rows}=spots(n);
- L.forEach((s,i)=>{const y=s.r*.86,z=-s.r*.85;let g;if(i<P.length){g=person(P[i].t);const l=tag(P[i].n,P[i].t.wish&&PARTS.wish[1][P[i].t.wish]);l.position.set(0,1.98+(Math.max([0,.03,.24,.2,0,.42,.16,.08,.02][P[i].t.hat],[0,0,0,0,.26,.08,0,0,0][P[i].t.hair])),0);if(P[i].t.pose===1||P[i].t.pose===3)l.position.y=Math.max(l.position.y,2.12);if(P[i].t.pose===7)l.position.y-=.27;g.add(l)}
+ L.forEach((s,i)=>{const y=s.r*UP,z=-s.r*.85;let g;if(i<P.length){g=person(P[i].t);const l=tag(P[i].n,P[i].t.wish&&PARTS.wish[1][P[i].t.wish]);l.position.set(0,1.98+(Math.max([0,.03,.24,.2,0,.42,.16,.08,.02][P[i].t.hat],[0,0,0,0,.26,.08,0,0,0][P[i].t.hair])),0);if(P[i].t.pose===1||P[i].t.pose===3)l.position.y=Math.max(l.position.y,2.12);if(P[i].t.pose===7)l.position.y-=.27;g.add(l)}
   else{g=person({...rnd(),hair:0,wear:2,hat:0,prop:0,pose:0,face:0});g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.material=mist}});const l=tag(TX.spot);l.position.y=1.98;g.add(l);ghost=g}
   g.position.set(s.x,y,z);g.rotation.y=-s.x*.045;crowd.add(g);if(hop&&i<P.length&&P[i].u===hop&&!calm)anim={g,y,t:performance.now()}});
- const W=Math.max(cols*1.08+.6,3.4);for(let r=1;r<rows;r++){const b=box(W+.5,r*.86,.85,BG[A?A.bg||0:TX.bg][r%2?'s1':'s2'],[0,r*.43,-r*.85]);back.add(b)}
- const top=(rows-1)*.86,zb=-rows*.85-.5,by=top+2.95,bw=Math.min(W+.4,5.6);for(const s of[-1,1]){back.add(box(.09,by+.5,.09,'#7c1c2e',[s*(bw/2+.05),(by+.5)/2,zb]),ball(.11,'#ffd45c',[s*(bw/2+.05),by+.55,zb]))}
+ const W=Math.max(cols*(rows>1?GAP:1.08)+.6,3.4);for(let r=1;r<rows;r++){const b=box(W+.5,r*UP,.85,BG[A?A.bg||0:TX.bg][r%2?'s1':'s2'],[0,r*UP/2,-r*.85]);back.add(b)}
+ const top=(rows-1)*UP,zb=-rows*.85-.5,by=top+2.95,bw=Math.min(W+.4,5.6);for(const s of[-1,1]){back.add(box(.09,by+.5,.09,'#7c1c2e',[s*(bw/2+.05),(by+.5)/2,zb]),ball(.11,'#ffd45c',[s*(bw/2+.05),by+.55,zb]))}
  const cloth=box(bw,.86,.04,'#b3142f',[0,by,zb]);back.add(cloth);for(const[txt,h,y,c]of[[A?A.name:TX.group,.4,.14,'#ffffff'],[TX.sub,.21,-.24,'#ffd45c']]){const w=word(txt,{bg:null,c,pad:6}),k=Math.min(h*w.a*1.35,bw-.3),m=new T.Mesh(new T.PlaneGeometry(k,k/w.a),new T.MeshBasicMaterial({map:w.t,transparent:true}));m.userData.own=true;m.position.set(0,by+y,zb+.03);back.add(m)}
  const sh=sheep();sh.scale.setScalar(.85);sh.position.set(W/2+.5,0,.55);sh.rotation.y=-.42;back.add(sh);
  view={w:W+1.95,h:by+1,y:(by+.55)/2};fit();glyphs((A?A.name:TX.group)+TX.sub+TX.spot+P.map(w=>w.n+(w.t.wish?PARTS.wish[1][w.t.wish]:'')).join(''),hop)}
